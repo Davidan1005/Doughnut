@@ -1,5 +1,5 @@
-import math as mt
 import os
+import numpy as np
 import time
 
 # to do:
@@ -14,11 +14,13 @@ import time
 # things I learnt:
 # I now know how to check if python is using aliasing: Id
 
+
 def clear_screen():
     if os.name == 'nt':
-        _ = os.system('cls') # For Windows
+        _ = os.system('cls')  # For Windows
     else:
-        _ = os.system('clear') # For Linux/macOS/POSIX
+        _ = os.system('clear')  # For Linux/macOS/POSIX
+
 
 class Screen():
 
@@ -32,53 +34,104 @@ class Screen():
 
         self.screen = []
         self.row = [' ']*self.width
-        
+
+        # Build the screen's initial state
         for i in range(self.height):
             self.screen.append(self.row.copy())
-            
-    def update_screen(self, coords: tuple, new_pixel: str):
+
+    def draw_pixel(self, coords: tuple, new_pixel: str):
+        """Only function that directly modifies screen's state"""
         self.screen[coords[1]][coords[0]] = new_pixel
 
     def display_screen(self):
+        """Display screen's current state"""
         for row in self.screen:
             print(''.join(row))
 
     def test_animation(self):
         for x in range(self.width):
             clear_screen()
-            self.update_screen((x,2),'#')
+            self.draw_pixel((x, 2), '#')
 
-            if x>0:
-                self.update_screen((x-1,2),' ')
+            if x > 0:
+                self.draw_pixel((x-1, 2), ' ')
 
             self.display_screen()
             time.sleep(0.5)
-            
-            
 
-    def draw_to_screen(self):
-        pass
-            
+    def draw_to_screen(self, points, pixel: list):
+        """draw a set of pixels to screen with different optical density"""
+        #  @%#*+=-:.
+        #  .,-~:;=!*#$@
+        for i in range(len(points)):
+            self.draw_pixel(points[i], pixel[i])
+
+    def clear_screen(self):
+        self.screen = []
+        for i in range(self.height):
+            self.screen.append(self.row.copy())
+
+
+
 class Circle():
-    """Practice to understand plotting geometry to terminal using parametric equations"""
-    def __init__(self,minor_r, major_r,screen) -> None:
-        self.minor_r = minor_r
-        self.major_r = major_r
-        
-        theta = 0
+    def __init__(self, radius, centre) -> None:
+        self.points = []
+        self.centre = centre
+        num_of_points = 20
+        increment = 2*np.pi/num_of_points
+        angle = 0
+        self.radius = radius
 
-        for i in range(20):
-            theta += (2*mt.pi)/20
-            self.circle = ((int(2*minor_r*mt.cos(theta))+20), int((minor_r*mt.sin(theta))+7) )
-            print(self.circle)
-
-            screen.update_screen(self.circle,'.')
+        for i in range(num_of_points) :
+            point = [int(radius*np.cos(angle)) + centre[0], int(((radius*np.sin(angle)) + centre[1])/2), 5]
+            self.points.append(point)
             
-class Doughnut():
+                
+    def rotate(self, angle):
+        self.unrotated_points = self.points
+        self.rotated_points = []
 
-screen = Screen(160,30)
-screen.display_screen()
+        print(self.unrotated_points)
+        
+           
+    
+        for point in self.unrotated_points:
+            new_x = (point[0]- self.centre[0])*np.cos(angle) - (point[2]- self.centre[2])*np.sin(angle) + self.centre[0]
+            new_z = (point[0]- self.centre[0])*np.sin(angle) + (point[2]- self.centre[2])*np.cos(angle) + self.centre[2]
+            point = [int(new_x),point[1],int(new_z)]
+            self.rotated_points.append(point)
+            
+            
+        
+        print(self.rotated_points)
+        return self.rotated_points
+
+        
+        
+
+    def rotation_animation(self, screen):
+        angle = 0
+        for i in range(50):
+            new_points = self.rotate(angle)
+            angle += np.pi/10
+
+            screen.draw_to_screen(new_points, ["."]*100)
+            # screen.draw_to_screen(self.points, ["."]*100)
+            screen.display_screen()
+        
+
+
+            
+
+
+screen = Screen(160, 60)
+circle = Circle(20, (80,30,5))
+
+circle.rotation_animation(screen)
 
 
 
+
+
+# screen.display_screen()
 
