@@ -9,6 +9,14 @@ def clear_screen():
         _ = os.system('clear')
 
 
+# to do 
+# implement z buffer
+# clean up screen logic
+# investigate and fix math
+# I want this code to make a set of points for the donut then each frame, compute a new set of points that were obtained from roatating the original points
+# re-render and repeat
+# The behaviour of the rendering is still mysterious to me
+
 # Static stuff
 small_step = np.pi/72
 large_step = np.pi/36
@@ -21,6 +29,8 @@ phi = 0
 theta  = 0
 
 points = []
+
+# needs to become unrotated points
 
 while phi < 2*np.pi:
     cosphi = np.cos(phi)
@@ -49,6 +59,8 @@ def map_to_2d(point3):
         x =0
         y = 0
     mapped_point = [x,y]
+
+    
 
     return mapped_point
     
@@ -110,7 +122,9 @@ screen = Screen(160,80)
 wait_time = 0
 
 while wait_time < 1000:
-    for point in points:
+    original_points = points.copy()
+
+    for point in original_points:
         x = point[0].copy()
         y = point[1].copy()
         z = point[2].copy()
@@ -120,7 +134,7 @@ while wait_time < 1000:
         point[2] = y*np.sin(small_step) + z*np.cos(small_step)
 
         point2d = map_to_2d(point)
-        point2d[0] = int(point2d[0])
+        point2d[0] = int(point2d[0])*2
         point2d[1] = int(point2d[1])
 
         if point2d[0]<150 and point2d[1]<40 and point2d[0]>2 and point2d[1]>2:
