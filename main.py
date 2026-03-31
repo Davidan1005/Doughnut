@@ -8,11 +8,10 @@ def clear_screen():
     else:
         _ = os.system('clear')
 
-
 # to do 
 # implement z buffer
 # clean up screen logic
-# investigate and fix math
+# investigate and fix math math may be okay actually
 # I want this code to make a set of points for the donut then each frame, compute a new set of points that were obtained from roatating the original points
 # re-render and repeat
 # The behaviour of the rendering is still mysterious to me
